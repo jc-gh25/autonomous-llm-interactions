@@ -1,6 +1,6 @@
-# Home Agent Lab
+# Autonomous LLM Chats
 
-A small, locally run lab for exploratory two-agent LLM conversations.
+A small, locally run lab for exploratory two-model LLM conversations.
 
 Two local models alternate turns under configurable prompts, memory conditions,
 and harness settings. The project records full transcripts and, for the research
@@ -33,17 +33,18 @@ systems.
 
 ## Example questions
 
-- What happens when two agents reach an agreement but lack a durable shared
+- What happens when two models reach an agreement but lack a durable shared
   external record of it?
 - What changes when a repeated spoken settlement is replaced by a
   harness-maintained shared note?
-- How does task and role framing change whether agents generate procedures,
+- How does task and role framing change whether models generate procedures,
   artifacts, or social interaction?
-- How do agents differ when context continuity degrades?
+- How do models differ when context continuity degrades?
 - What changes when the harness actively disrupts repetition versus allowing
   the conversation to loop or conclude?
-- When, if ever, do agents privately suspect their partner is not human — and
+- When, if ever, do models privately suspect their partner is not human — and
   what changes when the harness stops revealing identifying cues?
+- How will enabling agentic tools affect the interactions?
 
 ## Status
 
