@@ -1,17 +1,45 @@
-# Autonomous LLM Chats
+# Autonomous LLM Interactions
 
-A small, locally run lab for exploratory two-model LLM conversations.
+A locally run experimental lab for sustained model-to-model interaction without
+ongoing human participation.
 
-Two local models alternate turns under configurable prompts, memory conditions,
-and harness settings. The project records full transcripts and, for the research
-fork, machine-readable run metadata. Its purpose is qualitative exploration of
-long-horizon coordination, agreement retention, context drift, confabulation,
-social role formation, and prompt-framing effects.
+A human configures and starts each run; two local models then respond to one
+another under configurable prompts, memory conditions, and harness settings.
+This is not a side-by-side model comparison: each participant receives the
+evolving interaction history, so its responses can shape the other
+participant's subsequent behavior.
+
+The project records full transcripts and, for the research fork, machine-readable
+run metadata. Its purpose is qualitative exploration of long-horizon
+coordination, agreement retention, context drift, confabulation, social role
+formation, and prompt-framing effects.
 
 This is not a benchmark suite. The included transcripts are inspectable case
 studies that can generate hypotheses and follow-up experiments; they do not,
 by themselves, establish general claims about language models or multi-agent
 systems.
+
+## Scope and terminology
+
+"Autonomous" describes how the interactions proceed: after a human configures
+and starts a run, the models interact without requiring a human to participate
+in each turn or remain present. The harness still controls turn-taking, context
+delivery, execution limits, and available capabilities. The term does not imply
+unrestricted agency or independence from the harness.
+
+- **Model** refers to the underlying language model.
+- **Participant** refers to a model operating in its configured conversational
+  role with the context supplied by the harness.
+- **Harness** refers to the software managing turns, context, memory conditions,
+  execution controls, and logging.
+- **Agentic system** refers to a configuration in which a model can dynamically
+  choose actions and use feedback to direct subsequent execution; merely
+  exposing tools does not establish that level of control.
+
+The current experiments study model-to-model conversation, including optional
+harness-maintained shared notes. Planned experiments will enable tool use in
+Open WebUI to study task execution and collaboration beyond conversation.
+These are future conditions, not capabilities demonstrated by the current runs.
 
 ## Start here
 
@@ -33,29 +61,31 @@ systems.
 
 ## Example questions
 
-- What happens when two models reach an agreement but lack a durable shared
-  external record of it?
+- What happens when two model participants reach an agreement but lack a durable
+  shared external record of it?
 - What changes when a repeated spoken settlement is replaced by a
   harness-maintained shared note?
-- How does task and role framing change whether models generate procedures,
+- How does task and role framing change whether participants generate procedures,
   artifacts, or social interaction?
-- How do models differ when context continuity degrades?
+- How does participant behavior differ when context continuity degrades?
 - What changes when the harness actively disrupts repetition versus allowing
   the conversation to loop or conclude?
-- When, if ever, do models privately suspect their partner is not human — and
-  what changes when the harness stops revealing identifying cues?
-- How will enabling agentic tools affect the interactions?
+- When do participant outputs or recorded working notes express suspicion that
+  the other participant is not human, and what changes when the harness stops
+  revealing identifying cues?
+- In planned tool-use experiments, how will access to tools affect interaction,
+  task completion, verification, and collaboration?
 
 ## Status
 
 Active independent research project. I am preparing source-linked field reports
-from selected runs for posts on [Substack](https://edwinmassey.substack.com/). 
-The code, methods, and selected raw logs are published so that readers can 
+from selected runs for posts on [Substack](https://edwinmassey.substack.com/).
+The code, methods, and selected raw logs are published so that readers can
 distinguish what a run shows from what I infer from it.
 
 ## Notes for readers
 
-- - Check the header of each log for the original topic, model identifiers, and
+- Check the header of each log for the original topic, model identifiers, and
   resolved configuration details. For v2.4 runs, the resolved configuration is
   authoritative: a `RUN_MANIFEST` can override preset and UI-valve values under
   the precedence rule `manifest > preset > valves`.
