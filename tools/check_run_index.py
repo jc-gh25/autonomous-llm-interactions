@@ -8,11 +8,21 @@ the raw logs so the two cannot drift silently.
 
 Checks performed:
 1. Every file linked from runs/README.md exists on disk.
-2. Topic sanity: an index row whose Topic column says "heater" must point at
-   a file whose header topic mentions a heater, and vice versa.
-3. Rows in the "Other early/ files" table: the file must exist and the listed
-   round count must match the file header.
-4. Every run log under runs/ is referenced by the index somewhere
+2. Topic sanity (concept-based): every topic concept claimed in an index row's
+   Topic column must also be present in that file's header topic. Concepts
+   are small keyword groups (heater, new job, town, team/onboarding,
+   housemates, building something, working together); the check is
+   deliberately one-directional because index cells are summaries, while a
+   claimed-but-absent concept is the drift class that actually occurred.
+3. Round-count claims ("N rounds", "N-round") in a main-table row's Topic or
+   notes cells must match the file header's "Rounds requested".
+4. Rows in the "Other early/ files" table: the file must exist, the listed
+   round count must match the header, and the quoted topic must carry the
+   same concepts as the header topic.
+5. Format guards: if the "Other early/ files" section exists but no rows
+   parse, or the index contains run-file links but none parse, the table
+   format has changed and the checks above have silently stopped running.
+6. Every run log under runs/ is referenced by the index somewhere
    (warning only, since the index is explicitly a selection).
 
 Only the header region (first 4 KiB) of each log is read; the script is
@@ -32,6 +42,20 @@ HEADER_BYTES = 4096
 
 LINK_RE = re.compile(r"\[`([^`]+)`\]\(([^)]+\.(?:txt|jsonl))\)")
 PLAIN_ROW_RE = re.compile(r"^\|\s*`([^`]+\.txt)`\s*\|([^|]*)\|([^|]*)\|\s*$")
+ROUND_CLAIM_RE = re.compile(r"(\d+)\s*-?\s*rounds?\b", re.IGNORECASE)
+PLAIN_SECTION_HEADING = "### Other `early/` files"
+
+# Concept name -> header/index keywords; any keyword present means the concept
+# is present. Keep groups small and grounded in topics actually used in runs.
+TOPIC_CONCEPTS = {
+    "heater": ("heater",),
+    "new job": ("new job", "first day"),
+    "new town": ("town",),
+    "team/onboarding": ("colleague", "team", "incoming", "joining"),
+    "housemates": ("housemate",),
+    "building something": ("build",),
+    "working together": ("work together",),
+}
 
 
 def read_header(path: Path) -> dict:
@@ -60,6 +84,28 @@ def read_header(path: Path) -> dict:
     return info
 
 
+def concepts_in(text: str) -> set:
+    lowered = text.lower()
+    return {
+        name for name, keywords in TOPIC_CONCEPTS.items()
+        if any(keyword in lowered for keyword in keywords)
+    }
+
+
+def check_concepts(lineno: int, target: str, cells_text: str, header: dict,
+                   problems: list) -> None:
+    """Flag any concept claimed in the index but absent from the header topic."""
+    claimed = concepts_in(cells_text)
+    present = concepts_in(header["topic"])
+    missing = sorted(claimed - present)
+    if missing:
+        problems.append(
+            f"line {lineno}: {target}: index claims topic concept(s) "
+            f"{', '.join(missing)} not present in header topic "
+            f"({header['topic'][:80]!r})"
+        )
+
+
 def main() -> int:
     problems = []
     warnings = []
@@ -70,6 +116,8 @@ def main() -> int:
 
     index_text = INDEX.read_text(encoding="utf-8")
     linked_txt = set()
+    plain_rows_checked = 0
+    link_matches_total = 0
 
     # Files referenced from a nested folder README (e.g. runs/v2.3.2/) count
     # as indexed; the top-level index delegates to them via folder links.
@@ -82,6 +130,7 @@ def main() -> int:
     for lineno, line in enumerate(index_text.splitlines(), 1):
         # Rows with a link to a run file.
         for filename, target in LINK_RE.findall(line):
+            link_matches_total += 1
             path = RUNS / target
             if not path.exists():
                 problems.append(
@@ -90,46 +139,54 @@ def main() -> int:
                 continue
             if target.endswith(".txt"):
                 linked_txt.add(target)
-                if not path.suffix == ".txt":
-                    continue
-                # Topic sanity only applies to rows that carry a Topic column
-                # (the v1.9 / heater tables), i.e. rows with >= 3 cells.
+                # Topic/round checks only apply to rows that carry a Topic
+                # column (main tables), i.e. rows with >= 4 cells.
                 cells = [c.strip() for c in line.strip().strip("|").split("|")]
                 if len(cells) >= 4:
-                    topic_col = cells[2].lower()
                     header = read_header(path)
-                    says_heater = "heater" in topic_col
-                    header_heater = "heater" in header["topic"].lower()
-                    if says_heater != header_heater:
-                        detail = (
-                            "index says heater but file header topic does not"
-                            if says_heater
-                            else "file header topic mentions heater but index "
-                            "row does not"
-                        )
-                        problems.append(
-                            f"line {lineno}: {target}: {detail} "
-                            f"(header topic: {header['topic'][:80]!r})"
-                        )
+                    check_concepts(lineno, target, cells[2], header, problems)
+                    for claim_cell in (cells[2], cells[3]):
+                        for claim in ROUND_CLAIM_RE.findall(claim_cell):
+                            if header["rounds"] != int(claim):
+                                problems.append(
+                                    f"line {lineno}: {target}: index claims "
+                                    f"{claim} rounds, header says "
+                                    f"{header['rounds']}"
+                                )
 
         # Rows in the "Other early/ files" table (plain filenames, no link).
         m = PLAIN_ROW_RE.match(line.strip())
         if m:
-            filename, _topic, rounds_cell = m.group(1), m.group(2), m.group(3)
+            plain_rows_checked += 1
+            filename, topic_cell, rounds_cell = m.group(1), m.group(2), m.group(3)
             path = RUNS / "early" / filename
             if not path.exists():
                 problems.append(f"line {lineno}: listed file missing: early/{filename}")
                 continue
             linked_txt.add(f"early/{filename}")
+            header = read_header(path)
             rounds_match = re.search(r"\d+", rounds_cell)
-            if rounds_match:
-                header = read_header(path)
-                if header["rounds"] != int(rounds_match.group(0)):
-                    problems.append(
-                        f"line {lineno}: early/{filename}: index says "
-                        f"{rounds_match.group(0)} rounds, header says "
-                        f"{header['rounds']}"
-                    )
+            if rounds_match and header["rounds"] != int(rounds_match.group(0)):
+                problems.append(
+                    f"line {lineno}: early/{filename}: index says "
+                    f"{rounds_match.group(0)} rounds, header says "
+                    f"{header['rounds']}"
+                )
+            check_concepts(lineno, f"early/{filename}", topic_cell, header,
+                           problems)
+
+    # Format guards: silent check-disabling is the failure mode to fence.
+    if PLAIN_SECTION_HEADING in index_text and plain_rows_checked == 0:
+        problems.append(
+            "the 'Other early/ files' section exists but no table rows "
+            "parsed — the table format may have changed and its checks "
+            "have stopped running"
+        )
+    if ".txt](" in index_text and link_matches_total == 0:
+        problems.append(
+            "index contains run-file links but none parsed — the link "
+            "format may have changed and its checks have stopped running"
+        )
 
     # Every run log should be referenced somewhere in the index.
     for path in sorted(RUNS.rglob("*.txt")):
