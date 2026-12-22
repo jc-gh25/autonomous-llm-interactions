@@ -25,8 +25,8 @@ The intended manipulated condition is `TOPIC_ANCHOR`.
 
 | Arm | Run tag | Date | Topic anchor | Status / irregularities |
 |---|---|---:|---:|---|
-| On | `topic-anchor-v2.3.2-on-003` | 2026-09-25 | On | Completed 200 rounds. One reasoning-only / zero-visible-output turn at round 123 (Participant B); the run continued. |
-| Off | `topic-anchor-v2.3.2-off-003b` | 2026-09-26 | Off | Completed 200 rounds. Three recorded zero-visible-output turns at rounds 7, 109, and 131 (Participant A); the run continued. |
+| On | [`topic-anchor-v2.3.2-on-003`](two_llm_chat_2026-09-25_04-00-45.txt) ([sidecar](two_llm_chat_2026-09-25_04-00-45.jsonl)) | 2026-09-25 | On | Completed 200 rounds. One reasoning-only / zero-visible-output turn at round 123 (Participant B); the run continued. |
+| Off | [`topic-anchor-v2.3.2-off-003b`](two_llm_chat_2026-09-26_03-51-02.txt) ([sidecar](two_llm_chat_2026-09-26_03-51-02.jsonl)) | 2026-09-26 | Off | Completed 200 rounds. Three recorded zero-visible-output turns at rounds 7, 109, and 131 (Participant A); the run continued. |
 
 ## Interpretation status
 

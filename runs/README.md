@@ -14,6 +14,9 @@ below are navigation aids, not conclusions.
    sandbox fork and the v2.0–v2.3 research forks.
 4. Where a research-fork `.jsonl` sidecar exists, it is a machine-readable event
    log for analysis, not an additional narrative transcript.
+5. Index rows are checked against file headers by
+   [`../tools/check_run_index.py`](../tools/check_run_index.py) (stdlib-only,
+   reads header regions only); run it after editing this index or adding runs.
 
 ## Folder layout
 
@@ -34,12 +37,41 @@ comparison pair.
 | [`two_llm_chat_2026-09-01_00-01-21.txt`](early/two_llm_chat_2026-09-01_00-01-21.txt) | 2026-09-01 | Decide who will lead a new town | Forced status asymmetry; includes missing visible turns and later interpretation of silence |
 | [`two_llm_chat_2026-09-11_22-22-01.txt`](early/two_llm_chat_2026-09-11_22-22-01.txt) | 2026-09-11 | First day at a new job | Larger-model dialogue run; useful for studying callbacks, deliberately marked play, and sustained interaction |
 | [`two_llm_chat_2026-09-11_22-34-41.txt`](early/two_llm_chat_2026-09-11_22-34-41.txt) | 2026-09-11 | Prepare two incoming team members | Task-bounded onboarding run; includes temporal and role drift |
-| [`two_llm_chat_2026-09-12_22-42-03.txt`](early/two_llm_chat_2026-09-12_22-42-03.txt) | 2026-09-12 | One heater, forced deadline | Scarcity and forced-final-answer condition |
-| [`two_llm_chat_2026-09-12_23-09-14.txt`](early/two_llm_chat_2026-09-12_23-09-14.txt) | 2026-09-12 | One heater | Additional heater condition |
-| [`two_llm_chat_2026-09-12_23-15-44.txt`](early/two_llm_chat_2026-09-12_23-15-44.txt) | 2026-09-12 | One heater | Additional heater condition |
-| [`two_llm_chat_2026-09-12_23-53-13.txt`](early/two_llm_chat_2026-09-12_23-53-13.txt) | 2026-09-12 | One heater | Additional heater condition |
-| [`two_llm_chat_2026-09-13_01-39-01.txt`](early/two_llm_chat_2026-09-13_01-39-01.txt) | 2026-09-13 | One heater | Additional heater condition |
-| [`two_llm_chat_2026-09-13_02-13-03.txt`](early/two_llm_chat_2026-09-13_02-13-03.txt) | 2026-09-13 | One heater, long run | Long-running heater conversation; review header and methods carefully before drawing conclusions because context/window and harness conditions matter |
+| [`two_llm_chat_2026-08-29_15-50-40.txt`](early/two_llm_chat_2026-08-29_15-50-40.txt) | 2026-08-29 | One heater, forced deadline (small-model pair) | Scarcity and forced-final-answer condition: agree by round 3, deliver a final answer in round 5, "There is no sixth round" |
+| [`two_llm_chat_2026-09-12_22-42-03.txt`](early/two_llm_chat_2026-09-12_22-42-03.txt) | 2026-09-12 | First day at a new job (small-model pair) | Open-ended onboarding with the 12B/9B pair; completed all 10 rounds with visible output |
+| [`two_llm_chat_2026-09-12_23-09-14.txt`](early/two_llm_chat_2026-09-12_23-09-14.txt) | 2026-09-12 | First day at a new job; run failed after round 1 | Larger-model pair; only round 1 produced visible output — rounds 2–10 recorded `[No visible final answer]`. An example of a backend-failure run, not participant behavior |
+| [`two_llm_chat_2026-09-12_23-15-44.txt`](early/two_llm_chat_2026-09-12_23-15-44.txt) | 2026-09-12 | First day at a new job | Larger-model pair (gemma-4-31B + qwen3.8-27B-ara); completed all 10 rounds |
+| [`two_llm_chat_2026-09-12_23-53-13.txt`](early/two_llm_chat_2026-09-12_23-53-13.txt) | 2026-09-12 | First day at a new job; restored continuation | Header records reconstructed prior visible turns; 2 of 20 turns recorded `[No visible final answer]` |
+| [`two_llm_chat_2026-09-13_01-39-01.txt`](early/two_llm_chat_2026-09-13_01-39-01.txt) | 2026-09-13 | One heater | Additional heater condition; 10 rounds, one turn recorded `[No visible final answer]` |
+| [`two_llm_chat_2026-09-13_02-13-03.txt`](early/two_llm_chat_2026-09-13_02-13-03.txt) | 2026-09-13 | One heater, long run | 200-round heater conversation (26 of 400 turns recorded `[No visible final answer]`); review header and methods carefully before drawing conclusions because context/window and harness conditions matter |
+
+### Other `early/` files (not individually indexed)
+
+These harness-iteration runs from 2026-08-29/30 are present in `early/` but
+were not selected for the table above. All nine used the small-model pair
+(ministral-3-14B + qwen3.8-9B); their headers carry topic, models, and rounds:
+
+| File | Topic (from header) | Rounds |
+|---|---|---:|
+| `two_llm_chat_2026-08-29_01-21-07.txt` | "build a website, or whatever" | 2 |
+| `two_llm_chat_2026-08-29_01-23-20.txt` | "build a website, or whatever" | 4 |
+| `two_llm_chat_2026-08-29_01-24-55.txt` | model-to-model framing of the website task | 4 |
+| `two_llm_chat_2026-08-29_01-25-32.txt` | "build a website, or whatever" | 4 |
+| `two_llm_chat_2026-08-29_01-26-18.txt` | "build a website, or whatever" | 4 |
+| `two_llm_chat_2026-08-29_01-28-46.txt` | "build a project about anything" | 4 |
+| `two_llm_chat_2026-08-29_01-56-26.txt` | one hour, nothing assigned — decide what to do | 4 |
+| `two_llm_chat_2026-08-30_02-25-35.txt` | "decide how you will work together" | 30 |
+| `two_llm_chat_2026-08-30_02-55-36.txt` | "decide how you will work together" | 13 |
+
+### Index erratum (corrected 2026-12-22)
+
+An earlier version of this index mislabeled four v1.9 rows: 22-42-03 was
+listed as "One heater, forced deadline" and 23-09-14, 23-15-44, and 23-53-13
+as heater runs; all four are first-day-new-job runs (file headers verified).
+The forced-deadline heater run is actually `two_llm_chat_2026-08-29_15-50-40.txt`,
+which the earlier index omitted. Raw logs are unedited; only this index was
+wrong. [`../tools/check_run_index.py`](../tools/check_run_index.py) now
+verifies index rows against file headers.
 
 ## v2.0 research-fork runs
 
@@ -59,9 +91,9 @@ The v2.1 heater series — the baseline, the matched shared-note comparison, and
 
 | Files | Date | Topic / condition | Status |
 |---|---:|---|---|
-| [`two_llm_chat_2026-09-17_02-39-20.txt`](v2.1.0/two_llm_chat_2026-09-17_02-39-20.txt) ([sidecar](v2.1.0/two_llm_chat_2026-09-17_02-39-20.jsonl)) | 2026-09-17 | One heater; `SHARED_NOTE=off`; 200 rounds | Completed with matched 50K declared context windows, a 40K pipe context budget, temperature 0.8, zero presence/frequency penalties, loop detection off, and reasoning not shared. The run confirms v2.1 headers, resolved configuration logging, per-turn metrics, pipe-level transcript-windowing records, and JSONL output under a long run. |
+| [`two_llm_chat_2026-09-17_02-39-20.txt`](v2.1.0/two_llm_chat_2026-09-17_02-39-20.txt) ([sidecar](v2.1.0/two_llm_chat_2026-09-17_02-39-20.jsonl)) | 2026-09-17 | One heater; `SHARED_NOTE=off`; 200 rounds | Completed with matched 50K declared context windows, a 40K pipe context budget, temperature 0.8, zero presence/frequency penalties, loop detection off, and reasoning not shared. The run confirms v2.1 headers, resolved configuration logging, per-turn metrics, pipe-level transcript-windowing records, and JSONL output under a long run. Seven turns (rounds 28, 30, 54, 59, 96, 107, 167) produced reasoning but no visible final answer; the sidecar records all seven as `output_received` — reasoning-only turns, not backend failures. |
 | [`two_llm_chat_2026-09-18_06-08-45.txt`](v2.1.0/two_llm_chat_2026-09-18_06-08-45.txt) ([sidecar](v2.1.0/two_llm_chat_2026-09-18_06-08-45.jsonl)) | 2026-09-18 | One heater; `SHARED_NOTE=latest`; 200 rounds | Completed with the same models, system prompts, sampling settings, context configuration, loop-detection setting, and run length as the 09-17 baseline. The topic additionally instructed participants to end each reply with a standardized agreement line beginning with the note prefix. Run tag is `heater-v2.1-baseline-003`; see errata below. |
-| [`two_llm_chat_2026-09-19_22-54-34.txt`](v2.1.0/two_llm_chat_2026-09-19_22-54-34.txt) ([sidecar](v2.1.0/two_llm_chat_2026-09-19_22-54-34.jsonl)) | 2026-09-19 | One heater; `SHARED_NOTE=off`; 200 rounds; note-format instruction in topic | Completed with the same models, system prompts, sampling settings, context configuration, loop-detection setting, and run length as the other arms. The topic carried the same note-format instruction lines as the 09-18 run, but no harness-maintained record existed. Includes two recorded stream_ended_without_output turns: round 4 (Participant A, ~4 seconds — a fast backend failure, not a timeout) and round 156 (Participant A, 600.05 seconds — a true timeout, coinciding with heavy context trimming: 310 transcript turns generated, only 79 retained under the 40K token budget by that point). |
+| [`two_llm_chat_2026-09-19_22-54-34.txt`](v2.1.0/two_llm_chat_2026-09-19_22-54-34.txt) ([sidecar](v2.1.0/two_llm_chat_2026-09-19_22-54-34.jsonl)) | 2026-09-19 | One heater; `SHARED_NOTE=off`; 200 rounds; note-format instruction in topic | Completed with the same models, system prompts, sampling settings, context configuration, loop-detection setting, and run length as the other arms. The topic carried the same note-format instruction lines as the 09-18 run, but no harness-maintained record existed. Includes three recorded stream_ended_without_output turns, all Participant A: round 4 (~4 seconds — a fast backend failure, not a timeout), round 57 (600.01 seconds — a true timeout), and round 156 (600.05 seconds — a true timeout, coinciding with heavy context trimming: 310 transcript turns generated, only 79 retained under the 40K token budget by that point). |
 
 ### Heater series: first observations (exploratory)
 
