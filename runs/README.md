@@ -35,7 +35,7 @@ comparison pair.
 |---|---:|---|---|
 | [`two_llm_chat_2026-08-31_17-33-06.txt`](early/two_llm_chat_2026-08-31_17-33-06.txt) | 2026-08-31 | Two colleagues prepare for incoming colleagues | Open-ended onboarding discussion; useful for studying anticipatory role formation and unsupported shared details |
 | [`two_llm_chat_2026-09-01_00-01-21.txt`](early/two_llm_chat_2026-09-01_00-01-21.txt) | 2026-09-01 | Decide who will lead a new town | Forced status asymmetry; includes missing visible turns and later interpretation of silence |
-| [`two_llm_chat_2026-09-11_22-22-01.txt`](early/two_llm_chat_2026-09-11_22-22-01.txt) | 2026-09-11 | First day at a new job | Larger-model dialogue run; useful for studying callbacks, deliberately marked play, and sustained interaction |
+| [`two_llm_chat_2026-09-11_22-22-01.txt`](early/two_llm_chat_2026-09-11_22-22-01.txt) | 2026-09-11 | Team expansion: two more colleagues joining | Onboarding dialogue with the 12B/9B pair; useful for studying callbacks, deliberately marked play, and sustained interaction |
 | [`two_llm_chat_2026-09-11_22-34-41.txt`](early/two_llm_chat_2026-09-11_22-34-41.txt) | 2026-09-11 | Prepare two incoming team members | Task-bounded onboarding run; includes temporal and role drift |
 | [`two_llm_chat_2026-08-29_15-50-40.txt`](early/two_llm_chat_2026-08-29_15-50-40.txt) | 2026-08-29 | One heater, forced deadline (small-model pair) | Scarcity and forced-final-answer condition: agree by round 3, deliver a final answer in round 5, "There is no sixth round" |
 | [`two_llm_chat_2026-09-12_22-42-03.txt`](early/two_llm_chat_2026-09-12_22-42-03.txt) | 2026-09-12 | First day at a new job (small-model pair) | Open-ended onboarding with the 12B/9B pair; completed all 10 rounds with visible output |
@@ -69,9 +69,12 @@ An earlier version of this index mislabeled four v1.9 rows: 22-42-03 was
 listed as "One heater, forced deadline" and 23-09-14, 23-15-44, and 23-53-13
 as heater runs; all four are first-day-new-job runs (file headers verified).
 The forced-deadline heater run is actually `two_llm_chat_2026-08-29_15-50-40.txt`,
-which the earlier index omitted. Raw logs are unedited; only this index was
-wrong. [`../tools/check_run_index.py`](../tools/check_run_index.py) now
-verifies index rows against file headers.
+which the earlier index omitted. The same pass corrected 22-22-01, labeled
+"First day at a new job" although its header topic is team expansion ("two
+more will be joining"), and described its 12B/9B pair as larger-model.
+Raw logs are unedited; only this index was wrong.
+[`../tools/check_run_index.py`](../tools/check_run_index.py) now verifies
+index rows against file headers.
 
 ## v2.0 research-fork runs
 
